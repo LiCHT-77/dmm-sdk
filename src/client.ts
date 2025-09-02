@@ -60,14 +60,9 @@ export class DmmApiClient {
       if (typeof options.baseUrl !== 'string' || options.baseUrl.trim() === '') {
         throw new Error('Invalid baseUrl: must be a valid URL string or undefined.');
       }
-      try {
-        const url = new URL(options.baseUrl);
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-          throw new Error('Invalid baseUrl: protocol must be http or https.');
-        }
-      } catch (_) {
-        // URL constructor throws TypeError for invalid URLs
-        throw new Error('Invalid baseUrl: must be a valid URL string or undefined.');
+      const url = new URL(options.baseUrl);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        throw new Error('Invalid baseUrl: protocol must be http or https.');
       }
     }
 
@@ -112,28 +107,20 @@ export class DmmApiClient {
     }
     url.search = searchParams.toString();
 
-    try {
-      const response = await fetch(url.toString());
+    const response = await fetch(url.toString());
 
-      if (response.ok) {
-        const data = await response.json();
-        if (!data || typeof data !== 'object' || !('result' in data)) {
-          throw new Error('Invalid API response format: "result" field is missing.');
-        }
-        return data.result as T;
+    if (response.ok) {
+      const data = await response.json();
+      if (!data || typeof data !== 'object' || !('result' in data)) {
+        throw new Error('Invalid API response format: "result" field is missing.');
       }
-
-      // Non-retryable error or max retries exceeded
-      const errorBody = await response.json().catch(() => response.text());
-      const errorMessage = errorBody?.result?.message || (typeof errorBody === 'string' ? errorBody : JSON.stringify(errorBody)) || response.statusText;
-      throw new Error(`API request to ${endpoint} failed with status ${response.status}: ${errorMessage}`);
-
-    } catch (error: unknown) {
-      // Non-retryable error or max retries exceeded
-      // HTTP error responses (including JSON parse failures) are handled above
-      const originalErrorMessage = error instanceof Error ? error.message : String(error);
-      throw new Error(`Error during API request to ${endpoint}: ${originalErrorMessage}`);
+      return data.result as T;
     }
+
+    // Non-retryable error or max retries exceeded
+    const errorBody = await response.json().catch(() => response.text());
+    const errorMessage = errorBody?.result?.message || (typeof errorBody === 'string' ? errorBody : JSON.stringify(errorBody)) || response.statusText;
+    throw new Error(`API request to ${endpoint} failed with status ${response.status}: ${errorMessage}`);
   }
 
   /**
@@ -220,42 +207,22 @@ export class DmmApiClient {
 
     while (totalCount === -1 || currentOffset <= totalCount) {
       requestParams.offset = currentOffset;
-      try {
-        const response = await this.getItemList(requestParams);
+      const response = await this.getItemList(requestParams);
 
-        if (totalCount === -1) {
-          totalCount = response.total_count;
-          if (totalCount === 0) {
-            return;
-          }
+      if (totalCount === -1) {
+        totalCount = response.total_count;
+        if (totalCount === 0) {
+          return;
         }
+      }
 
-        if (response.items && response.items.length > 0) {
-          for (const item of response.items) {
-            yield item;
-          }
-          currentOffset = response.first_position + response.items.length;
-        } else {
-          break;
+      if (response.items && response.items.length > 0) {
+        for (const item of response.items) {
+          yield item;
         }
-
-      } catch (error) {
-        const originalErrorMessage = error instanceof Error ? error.message : String(error);
-        const enhancedError = new Error(`Error in getAllItems at offset ${currentOffset}: ${originalErrorMessage}`);
-        if (error instanceof Error && error.stack) {
-            enhancedError.stack = error.stack;
-        }
-        if (typeof Error.prototype.cause === 'undefined') {
-            Object.defineProperty(enhancedError, 'cause', {
-                value: error,
-                enumerable: false,
-                configurable: true,
-                writable: true
-            });
-        } else {
-            enhancedError.cause = error;
-        }
-        throw enhancedError;
+        currentOffset = response.first_position + response.items.length;
+      } else {
+        break;
       }
     }
   }

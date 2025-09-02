@@ -157,12 +157,12 @@ describe('DmmApiClient', () => {
 
     it('should throw an error if baseUrl is an invalid URL', () => {
       expect(() => new DmmApiClient({ ...defaultOptions, baseUrl: 'invalid-url' }))
-        .toThrow('Invalid baseUrl: must be a valid URL string or undefined.');
+        .toThrow(/(Invalid URL|Invalid baseUrl: must be a valid URL string or undefined\.)/);
     });
 
     it('should throw an error if baseUrl is a URL with an unsupported protocol', () => {
       expect(() => new DmmApiClient({ ...defaultOptions, baseUrl: 'ftp://example.com' }))
-        .toThrow('Invalid baseUrl: must be a valid URL string or undefined.');
+        .toThrow('Invalid baseUrl: protocol must be http or https.');
     });
 
     it('should not throw an error for valid http or https URLs', () => {
@@ -331,7 +331,7 @@ describe('DmmApiClient', () => {
 
       await expect(
           (client as unknown as { request: (endpoint: string, params?: unknown) => Promise<unknown> }).request(endpoint, testParams)
-      ).rejects.toThrow(`Error during API request to ${endpoint}: Network request failed`);
+      ).rejects.toThrow('Network request failed');
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
   });
@@ -678,14 +678,8 @@ describe('DmmApiClient', () => {
         expect(receivedItems[0].content_id).toBe('item_1');
         expect(caughtError).toBeInstanceOf(Error);
 
-        const expectedOffsetForError = 1 + hitsPerPage;
-        const expectedOriginalErrorMessage = `Error during API request to /ItemList: ${apiError.message}`;
         if (caughtError) {
-            expect(caughtError.message).toBe(`Error in getAllItems at offset ${expectedOffsetForError}: ${expectedOriginalErrorMessage}`);
-            expect(caughtError.cause).toBeInstanceOf(Error);
-            if (caughtError.cause instanceof Error) {
-                expect(caughtError.cause.message).toBe(expectedOriginalErrorMessage);
-            }
+            expect(caughtError.message).toBe(apiError.message);
         }
 
         expect(mockFetch).toHaveBeenCalledTimes(2);
@@ -737,7 +731,7 @@ describe('DmmApiClient', () => {
       expect(secondCallUrl.searchParams.get('offset')).toBe(String(mockResponse1.result.first_position + mockResponse1.result.items.length));
     });
 
-    it('should handle API error during pagination in getAllItems and throw enhanced error', async () => {
+    it('should handle API error during pagination in getAllItems and throw original error', async () => {
       const params: Omit<ItemListRequestParams, 'hits' | 'offset'> = { site: 'DMM.com', service: 'digital', floor: 'videoa', sort: 'rank' };
       const mockSuccessResponse = {
         result: {
@@ -762,10 +756,8 @@ describe('DmmApiClient', () => {
         expect('Error was not thrown').toBe('Error should have been thrown');
       } catch (e: unknown) {
         expect(e).toBeInstanceOf(Error);
-        const error = e as Error & { cause?: Error };
-        expect(error.message).toMatch(/^Error in getAllItems at offset \d+: Error during API request to \/ItemList: Simulated API Error$/);
-        expect(error.cause).toBeInstanceOf(Error);
-        expect(error.cause?.message).toBe(`Error during API request to ${DmmApiClient.ItemListEndpoint}: ${mockError.message}`);
+        const error = e as Error;
+        expect(error.message).toBe('Simulated API Error');
       }
       expect(items.length).toBe(1);
       expect(mockFetch).toHaveBeenCalledTimes(2);
