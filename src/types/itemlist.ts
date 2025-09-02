@@ -27,7 +27,7 @@ export interface ItemListRequestParams {
   /** 商品ID */
   cid?: string;
   /** JANコード/品番 */
-  article?: 'maker' | 'item';
+  article?: 'actress' | 'author' | 'genre' | 'series' | 'maker' ;
   /** JANコード/品番の値 */
   article_id?: string;
   /** GTINコード */
