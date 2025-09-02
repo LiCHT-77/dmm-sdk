@@ -56,16 +56,6 @@ export class DmmApiClient {
     this.apiId = options.apiId;
     this.affiliateId = options.affiliateId;
 
-    if (options.baseUrl !== undefined) {
-      if (typeof options.baseUrl !== 'string' || options.baseUrl.trim() === '') {
-        throw new Error('Invalid baseUrl: must be a valid URL string or undefined.');
-      }
-      const url = new URL(options.baseUrl);
-      if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-        throw new Error('Invalid baseUrl: protocol must be http or https.');
-      }
-    }
-
     let tempBaseUrl = options.baseUrl ?? 'https://api.dmm.com/affiliate/v3';
     if (tempBaseUrl.endsWith('/')) {
       tempBaseUrl = tempBaseUrl.slice(0, -1);
