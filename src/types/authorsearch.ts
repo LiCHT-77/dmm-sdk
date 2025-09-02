@@ -33,10 +33,6 @@ export interface Author {
  * 作者検索API (AuthorSearch) のレスポンス
  */
 export interface AuthorSearchResponse {
-  /** リクエストパラメータ */
-  request: {
-    parameters: AuthorSearchRequestParams;
-  };
   /** 総件数 */
   result_count: number;
   /** 取得件数 */

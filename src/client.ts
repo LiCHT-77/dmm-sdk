@@ -65,7 +65,7 @@ export class DmmApiClient {
         if (url.protocol !== 'http:' && url.protocol !== 'https:') {
           throw new Error('Invalid baseUrl: protocol must be http or https.');
         }
-      } catch (e) {
+      } catch (_) {
         // URL constructor throws TypeError for invalid URLs
         throw new Error('Invalid baseUrl: must be a valid URL string or undefined.');
       }
@@ -87,19 +87,29 @@ export class DmmApiClient {
    * @returns {Promise<T>} The 'result' part of the API response.
    * @throws {Error} if the request fails, times out, or the response format is invalid.
    */
-  protected async request<T>(endpoint: string, params?: Record<string, string | number | undefined>): Promise<T> {
+  protected async request<T>(endpoint: string, params?: Record<string, unknown>): Promise<T> {
     const url = new URL(`${this.baseUrl}${endpoint}`);
-    const queryParams: Record<string, string> = {
-        api_id: this.apiId,
-        affiliate_id: this.affiliateId,
-    };
+    const searchParams = new URLSearchParams({
+      api_id: this.apiId,
+      affiliate_id: this.affiliateId,
+    });
 
-    for (const key in params) {
-        if (key !== 'api_id' && key !== 'affiliate_id' && params[key] !== undefined) {
-            queryParams[key] = String(params[key]);
+    if (params) {
+      for (const key in params) {
+        if (key === 'api_id' || key === 'affiliate_id') continue;
+        const value = params[key];
+        if (value === undefined || value === null) continue;
+
+        if (Array.isArray(value)) {
+          value.forEach((entry, index) => {
+            if (entry === undefined || entry === null) return;
+            searchParams.append(`${key}[${index}]`, String(entry));
+          });
+        } else {
+          searchParams.set(key, String(value));
         }
+      }
     }
-    const searchParams = new URLSearchParams(queryParams);
     url.search = searchParams.toString();
 
     try {
@@ -114,7 +124,7 @@ export class DmmApiClient {
       }
 
       // Non-retryable error or max retries exceeded
-      const errorBody = await response.json().catch(e => response.text());
+      const errorBody = await response.json().catch(() => response.text());
       const errorMessage = errorBody?.result?.message || (typeof errorBody === 'string' ? errorBody : JSON.stringify(errorBody)) || response.statusText;
       throw new Error(`API request to ${endpoint} failed with status ${response.status}: ${errorMessage}`);
 

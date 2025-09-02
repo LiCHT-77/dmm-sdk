@@ -24,7 +24,7 @@ import { DmmApiClient } from '@licht-77/dmm-sdk';
 const client = new DmmApiClient({
   apiId: 'YOUR_API_ID',         // あなたのAPI IDに置き換えてください
   affiliateId: 'YOUR_AFFILIATE_ID', // あなたのアフィリエイト ID に置き換えてください
-  // site: 'DMM.com', // オプション: 対象サイト (デフォルトは 'DMM.com')
+  // baseUrl: 'https://api.dmm.com/affiliate/v3', // 任意: APIベースURL
 });
 ```
 
@@ -36,13 +36,16 @@ const client = new DmmApiClient({
 async function searchItems() {
   try {
     const params = {
-      site: 'DMM.R18', // 検索対象サイト
+      site: 'FANZA', // 検索対象サイト ('DMM.com' | 'FANZA')
       service: 'digital', // 検索対象サービス (任意)
       floor: 'videoa',    // 検索対象フロア (任意)
-      hits: 10,          // 取得件数 (デフォルト: 100, 最大: 100)
+      hits: 10,          // 取得件数 (デフォルト: 20, 最大: 100)
       offset: 1,         // 検索開始位置 (デフォルト: 1)
       sort: 'rank',      // ソート順 (任意)
       keyword: 'キーワード', // 検索キーワード (任意)
+      // 絞り込み（配列のみ対応）
+      article: ['genre', 'actress'],
+      article_id: ['6003', '15187'],
       // ... その他、API仕様で定義されているパラメータ
     };
     const response = await client.getItemList(params);
@@ -57,6 +60,8 @@ async function searchItems() {
 
 searchItems();
 ```
+
+補足: `article`/`article_id` は配列のみ対応です。SDKはクエリを `article[0]=genre&article[1]=actress&article_id[0]=6003&article_id[1]=15187` の形式でエンコードします。
 
 #### フロア一覧取得 (FloorList)
 

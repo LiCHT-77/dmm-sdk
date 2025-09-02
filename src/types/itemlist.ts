@@ -4,7 +4,7 @@
  */
 export interface ItemListRequestParams {
   /** サイト */
-  site?: 'DMM.com' | 'FANZA';
+  site: 'DMM.com' | 'FANZA';
   /** サービス */
   service?: string;
   /** フロア */
@@ -16,8 +16,8 @@ export interface ItemListRequestParams {
   /** ソート順 */
   sort?:
     | 'rank' // 総合人気順
-    | 'price' // 価格昇順
-    | '-price' // 価格降順
+    | 'price' // 価格が高い順
+    | '-price' // 価格が安い順
     | 'date' // 新着順
     | 'review' // レビュー平均点順
     | 'match' // キーワードマッチ順
@@ -26,10 +26,10 @@ export interface ItemListRequestParams {
   keyword?: string;
   /** 商品ID */
   cid?: string;
-  /** JANコード/品番 */
-  article?: 'actress' | 'author' | 'genre' | 'series' | 'maker' ;
-  /** JANコード/品番の値 */
-  article_id?: string;
+  /** 絞り込み項目（配列のみ対応） */
+  article?: Array<'actress' | 'author' | 'genre' | 'series' | 'maker'>;
+  /** 絞り込みID（配列のみ対応） */
+  article_id?: string[];
   /** GTINコード */
   gtin?: string;
   /** 出演者絞り込み */
@@ -43,16 +43,16 @@ export interface ItemListRequestParams {
   /** シリーズ絞り込み */
   mono_series?: string;
   /** 在庫絞り込み */
-  mono_stock?: 'stock' | 'reserve' | 'mono'; // 在庫あり | 予約受付中 | 在庫あり+予約受付中
+  mono_stock?: 'stock' | 'reserve' | 'reserve_empty' | 'mono' | 'dmp'; // 在庫あり | 予約商品（在庫あり） | 予約商品（キャンセル待ち） | DMM通販のみ | マーケットプレイスのみ
   /** 画像あり絞り込み (デフォルト: true) */
   mono_image?: 'true' | 'false';
   /** 口コミあり絞り込み (デフォルト: true) */
   mono_review?: 'true' | 'false';
   /** 動画あり絞り込み (デフォルト: true) */
   mono_movie?: 'true' | 'false';
-  /** 発売日絞り込み (YYYY-MM-DD) */
+  /** 発売日絞り込み (ISO8601: YYYY-MM-DDTHH:mm:ss) */
   gte_date?: string;
-  /** 発売日絞り込み (YYYY-MM-DD) */
+  /** 発売日絞り込み (ISO8601: YYYY-MM-DDTHH:mm:ss) */
   lte_date?: string;
   /** 予約開始日絞り込み (YYYY-MM-DD) */
   gte_releasedate?: string;
@@ -146,6 +146,8 @@ export interface Item {
       delivery: {
         type: string;
         price: string;
+        /** 定価 */
+        list_price?: string;
       }[];
     };
     /** 定価 */
@@ -201,7 +203,7 @@ export interface Item {
     date_end: string;
     /** キャンペーンタイトル */
     title: string;
-  };
+  }[];
 }
 
 /**

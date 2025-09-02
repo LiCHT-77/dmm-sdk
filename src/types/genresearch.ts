@@ -33,10 +33,6 @@ export interface Genre {
  * ジャンル検索API (GenreSearch) のレスポンス
  */
 export interface GenreSearchResponse {
-  /** リクエストパラメータ */
-  request: {
-    parameters: GenreSearchRequestParams;
-  };
   /** 総件数 */
   result_count: number;
   /** 取得件数 */

@@ -33,10 +33,6 @@ export interface Maker {
  * メーカー検索API (MakerSearch) のレスポンス
  */
 export interface MakerSearchResponse {
-  /** リクエストパラメータ */
-  request: {
-    parameters: MakerSearchRequestParams;
-  };
   /** 総件数 */
   result_count: number;
   /** 取得件数 */

@@ -33,10 +33,6 @@ export interface Series {
  * シリーズ検索API (SeriesSearch) のレスポンス
  */
 export interface SeriesSearchResponse {
-  /** リクエストパラメータ */
-  request: {
-    parameters: SeriesSearchRequestParams;
-  };
   /** 総件数 */
   result_count: number;
   /** 取得件数 */

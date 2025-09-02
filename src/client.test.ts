@@ -339,20 +339,20 @@ describe('DmmApiClient', () => {
   // --- API メソッドのテスト ---
 
   it('getItemList should call request with correct parameters', async () => {
-    const params: ItemListRequestParams = { service: 'digital', floor: 'videoa', hits: 10, keyword: 'test' };
+    const params: ItemListRequestParams = { site: 'DMM.com', service: 'digital', floor: 'videoa', hits: 10, keyword: 'test' };
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ result: {} }) });
     await client.getItemList(params);
     const expectedUrl = new URL(`${(client as unknown as { baseUrl: string }).baseUrl}/ItemList`);
     const searchParams = new URLSearchParams({
         api_id: defaultOptions.apiId,
         affiliate_id: defaultOptions.affiliateId,
+        site: 'DMM.com',
         service: params.service || '',
         floor: params.floor || '',
         hits: String(params.hits || ''),
         keyword: params.keyword || '',
     });
     expectedUrl.search = searchParams.toString();
-    expect(expectedUrl.searchParams.getAll('site').length).toBe(0);
     expect(mockFetch).toHaveBeenCalledWith(expectedUrl.toString());
   });
 
@@ -498,6 +498,7 @@ describe('DmmApiClient', () => {
   // --- Test getAllItems ---
   describe('getAllItems', () => {
     const baseParamsForGetAllItems: Omit<ItemListRequestParams, 'hits' | 'offset'> = {
+      site: 'DMM.com',
       service: 'digital',
       floor: 'videoa',
       keyword: 'test-keyword-getallitems', // 他のテストと区別できるようなキーワード
@@ -563,6 +564,7 @@ describe('DmmApiClient', () => {
       const baseSearchParams = {
         api_id: defaultOptions.apiId,
         affiliate_id: defaultOptions.affiliateId,
+        site: 'DMM.com',
         service: baseParamsForGetAllItems.service || '',
         floor: baseParamsForGetAllItems.floor || '',
         keyword: baseParamsForGetAllItems.keyword || '',
@@ -715,7 +717,7 @@ describe('DmmApiClient', () => {
         .mockResolvedValueOnce({ ok: true, json: async () => mockResponse2 });
 
       const items: Item[] = [];
-      const { hits, offset, ...baseParams } = params;
+      const { hits: _hits, offset: _offset, ...baseParams } = params;
       for await (const item of client.getAllItems(baseParams)) {
         items.push(item);
       }
@@ -1021,6 +1023,7 @@ describe('DmmApiClient', () => {
       const receivedItems: Item[] = [];
       // getAllItems に渡すパラメータは hits や offset を含まないもの
       const queryParams: Omit<ItemListRequestParams, 'hits' | 'offset'> = {
+        site: 'DMM.com',
         service: 'digital',
         floor: 'videoa',
         keyword: 'test-fp-calc', // このテスト固有のキーワード
@@ -1074,7 +1077,7 @@ describe('DmmApiClient', () => {
         affiliate_id: defaultOptions.affiliateId,
       };
       for (const key in itemListParams) {
-        if (Object.prototype.hasOwnProperty.call(itemListParams, key) && itemListParams[key as keyof ItemListRequestParams] !== undefined) {
+        if ((itemListParams as Record<string, unknown>)[key] !== undefined) {
           queryParams[key] = String(itemListParams[key as keyof ItemListRequestParams]);
         }
       }
@@ -1098,11 +1101,9 @@ describe('DmmApiClient', () => {
       };
       // params の各プロパティを string に変換して queryParamsForSearch にマージ
       for (const key in params) {
-        if (Object.prototype.hasOwnProperty.call(params, key)) {
-          const paramKey = key as keyof ItemListRequestParams;
-          if (params[paramKey] !== undefined) { // undefined の値は除外
-            queryParamsForSearch[paramKey] = String(params[paramKey]);
-          }
+        const paramKey = key as keyof ItemListRequestParams;
+        if (params[paramKey] !== undefined) { // undefined の値は除外
+          queryParamsForSearch[paramKey] = String(params[paramKey]);
         }
       }
       expectedUrl.search = new URLSearchParams(queryParamsForSearch).toString();
@@ -1112,7 +1113,7 @@ describe('DmmApiClient', () => {
   });
 
   describe('getFloorList', () => {
-    const expectedEndpoint = '/FloorList';
+    // const expectedEndpoint = '/FloorList';
     it('getFloorList should call request with correct parameters', async () => {
       mockFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ result: {} }) });
       await client.getFloorList();
