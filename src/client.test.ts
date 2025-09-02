@@ -282,12 +282,12 @@ describe('DmmApiClient', () => {
         ok: false,
         status: errorStatus,
         statusText: 'Bad Request',
-        json: async () => errorResponse,
+        text: async () => JSON.stringify(errorResponse),
       });
 
       await expect((client as unknown as { request: (endpoint: string, params: unknown) => Promise<unknown> }).request(endpoint, params))
         .rejects
-        .toThrow(`API request to ${endpoint} failed with status ${errorStatus}: ${errorResponse.result.message}`);
+        .toThrow(JSON.stringify(errorResponse));
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
@@ -298,12 +298,12 @@ describe('DmmApiClient', () => {
         ok: false,
         status: 500,
         statusText: 'Internal Server Error',
-        json: async () => ({ result: { message: 'Server Error' } }),
+        text: async () => JSON.stringify({ result: { message: 'Server Error' } }),
       });
 
       await expect(
         (client as unknown as { request: (endpoint: string, params?: unknown) => Promise<unknown> }).request(endpoint, testParams)
-      ).rejects.toThrow('API request to /Test5xxError failed with status 500: Server Error');
+      ).rejects.toThrow('{"result":{"message":"Server Error"}}');
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
@@ -314,12 +314,12 @@ describe('DmmApiClient', () => {
         ok: false,
         status: 429,
         statusText: 'Too Many Requests',
-        json: async () => ({ result: { message: 'Rate Limit Exceeded' } }),
+        text: async () => JSON.stringify({ result: { message: 'Rate Limit Exceeded' } }),
       });
 
       await expect(
         (client as unknown as { request: (endpoint: string, params?: unknown) => Promise<unknown> }).request(endpoint, testParams)
-      ).rejects.toThrow('API request to /Test429Error failed with status 429: Rate Limit Exceeded');
+      ).rejects.toThrow('{"result":{"message":"Rate Limit Exceeded"}}');
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 

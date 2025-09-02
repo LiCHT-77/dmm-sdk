@@ -117,10 +117,9 @@ export class DmmApiClient {
       return data.result as T;
     }
 
-    // Non-retryable error or max retries exceeded
-    const errorBody = await response.json().catch(() => response.text());
-    const errorMessage = errorBody?.result?.message || (typeof errorBody === 'string' ? errorBody : JSON.stringify(errorBody)) || response.statusText;
-    throw new Error(`API request to ${endpoint} failed with status ${response.status}: ${errorMessage}`);
+    // Non-2xx: throw the raw response body without extra formatting
+    const rawBody = await response.text();
+    throw new Error(rawBody || response.statusText);
   }
 
   /**
