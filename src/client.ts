@@ -114,10 +114,10 @@ export class DmmApiClient {
 
   /**
    * Calls the Item List API.
-   * @param {ItemListRequestParams} params - Search parameters.
+   * @param {Partial<ItemListRequestParams}} params - Search parameters.
    * @returns {Promise<ItemListResponse>} Item search results.
    */
-  public async getItemList(params: ItemListRequestParams): Promise<ItemListResponse> {
+  public async getItemList(params: Partial<ItemListRequestParams>): Promise<ItemListResponse> {
     const apiParams = { ...params };
     return this.request<ItemListResponse>(DmmApiClient.ItemListEndpoint, apiParams);
   }

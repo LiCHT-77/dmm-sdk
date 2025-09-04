@@ -33,11 +33,11 @@ export class DmmApiHelperClient {
    * Retrieves a single item by its Content ID (cid).
    * This method uses the ItemList API and returns the first item found.
    * @param {string} cid - The Content ID of the item.
-   * @param {Omit<ItemListRequestParams, 'cid' | 'hits' | 'offset'>} [options] - Additional ItemListRequestParams (e.g., site).
+   * @param {Partial<Omit<ItemListRequestParams, 'cid' | 'hits' | 'offset'>>} [options] - Additional parameters (e.g., site).
    * @returns {Promise<Item | null>} The item information, or null if not found.
    */
-  public async getItemById(cid: string, options?: Omit<ItemListRequestParams, 'cid' | 'hits' | 'offset'>): Promise<Item | null> {
-    const params: ItemListRequestParams = {
+  public async getItemById(cid: string, options?: Partial<Omit<ItemListRequestParams, 'cid' | 'hits' | 'offset'>>): Promise<Item | null> {
+    const params: Partial<ItemListRequestParams> = {
       ...options,
       cid: cid,
       hits: 1,

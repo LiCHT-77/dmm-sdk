@@ -1046,11 +1046,12 @@ describe('DmmApiClient', () => {
         api_id: defaultOptions.apiId,
         affiliate_id: defaultOptions.affiliateId,
       };
-      for (const key in itemListParams) {
-        if ((itemListParams as Record<string, unknown>)[key] !== undefined) {
-          queryParams[key] = String(itemListParams[key as keyof ItemListRequestParams]);
+      (Object.keys(itemListParams) as Array<keyof ItemListRequestParams>).forEach((key) => {
+        const value = itemListParams[key];
+        if (value !== undefined) {
+          queryParams[key as string] = String(value);
         }
-      }
+      });
       const searchParams = new URLSearchParams(queryParams);
       expectedUrl.search = searchParams.toString();
       expect(mockFetch).toHaveBeenCalledWith(expectedUrl.toString());
