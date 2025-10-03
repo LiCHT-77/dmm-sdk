@@ -1,4 +1,3 @@
-import { URL, URLSearchParams } from "node:url";
 import type {
   ActressSearchRequestParams,
   ActressSearchResponse,
