@@ -51,13 +51,13 @@ export interface ItemListRequestParams {
   /** 動画あり絞り込み (デフォルト: true) */
   mono_movie?: "true" | "false";
   /** 発売日絞り込み (ISO8601: YYYY-MM-DDTHH:mm:ss) */
-  gte_date?: string;
+  gte_date?: string | Date;
   /** 発売日絞り込み (ISO8601: YYYY-MM-DDTHH:mm:ss) */
-  lte_date?: string;
+  lte_date?: string | Date;
   /** 予約開始日絞り込み (YYYY-MM-DD) */
-  gte_releasedate?: string;
+  gte_releasedate?: string | Date;
   /** 予約開始日絞り込み (YYYY-MM-DD) */
-  lte_releasedate?: string;
+  lte_releasedate?: string | Date;
   /** 出力オプション */
   output?: string; // カンマ区切り (例: 'json,xml') - SDKではJSONのみ扱う想定
 }

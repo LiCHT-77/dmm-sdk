@@ -15,6 +15,20 @@ import type {
   SeriesSearchResponse,
 } from "./types";
 
+function formatDatetime(date: Date | string | undefined): string | undefined {
+  if (date instanceof Date) {
+    return date.toISOString().slice(0, 19);
+  }
+  return date;
+}
+
+function formatDate(date: Date | string | undefined): string | undefined {
+  if (date instanceof Date) {
+    return date.toISOString().slice(0, 10);
+  }
+  return date;
+}
+
 /**
  * Options for the DMM API client.
  */
@@ -118,13 +132,19 @@ export class DmmApiClient {
 
   /**
    * Calls the Item List API.
-   * @param {Partial<ItemListRequestParams}} params - Search parameters.
+   * @param {Partial<ItemListRequestParams>} params - Search parameters.
    * @returns {Promise<ItemListResponse>} Item search results.
    */
   public async getItemList(
     params: Partial<ItemListRequestParams>,
   ): Promise<ItemListResponse> {
-    const apiParams = { ...params };
+    const apiParams = {
+      ...params,
+      gte_date: formatDatetime(params.gte_date),
+      lte_date: formatDatetime(params.lte_date),
+      gte_releasedate: formatDate(params.gte_releasedate),
+      lte_releasedate: formatDate(params.lte_releasedate),
+    };
     return this.request<ItemListResponse>(
       DmmApiClient.ItemListEndpoint,
       apiParams,
@@ -143,6 +163,7 @@ export class DmmApiClient {
   /**
    * Calls the Actress Search API.
    * @param {ActressSearchRequestParams} params - Search parameters.
+   * @param {Partial<ActressSearchRequestParams>} params - Search parameters.
    * @returns {Promise<ActressSearchResponse>} Actress search results.
    */
   public async searchActress(
@@ -150,7 +171,11 @@ export class DmmApiClient {
   ): Promise<ActressSearchResponse> {
     return this.request<ActressSearchResponse>(
       DmmApiClient.ActressSearchEndpoint,
-      { ...params },
+      {
+        ...params,
+        gte_birthday: formatDate(params.gte_birthday),
+        lte_birthday: formatDate(params.lte_birthday),
+      },
     );
   }
 

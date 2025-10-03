@@ -26,9 +26,9 @@ export interface ActressSearchRequestParams {
   /** 身長上限 */
   lte_height?: number;
   /** 誕生日下限 (YYYY-MM-DD) */
-  gte_birthday?: string;
+  gte_birthday?: string | Date;
   /** 誕生日上限 (YYYY-MM-DD) */
-  lte_birthday?: string;
+  lte_birthday?: string | Date;
   /** ヒット件数 (1-100, デフォルト: 20) */
   hits?: number;
   /** 検索開始位置 (1-, デフォルト: 1) */
