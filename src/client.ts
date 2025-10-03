@@ -1,20 +1,20 @@
-import { URL, URLSearchParams } from 'node:url';
+import { URL, URLSearchParams } from "node:url";
 import type {
-  ItemListRequestParams,
-  ItemListResponse,
-  Item,
-  FloorListResponse,
   ActressSearchRequestParams,
   ActressSearchResponse,
+  AuthorSearchRequestParams,
+  AuthorSearchResponse,
+  FloorListResponse,
   GenreSearchRequestParams,
   GenreSearchResponse,
+  Item,
+  ItemListRequestParams,
+  ItemListResponse,
   MakerSearchRequestParams,
   MakerSearchResponse,
   SeriesSearchRequestParams,
   SeriesSearchResponse,
-  AuthorSearchRequestParams,
-  AuthorSearchResponse,
-} from './types';
+} from "./types";
 
 /**
  * Options for the DMM API client.
@@ -33,13 +33,13 @@ export interface DmmApiClientOptions {
  */
 export class DmmApiClient {
   private readonly baseUrl: string;
-  public static readonly ItemListEndpoint = '/ItemList';
-  public static readonly FloorListEndpoint = '/FloorList';
-  public static readonly ActressSearchEndpoint = '/ActressSearch';
-  public static readonly GenreSearchEndpoint = '/GenreSearch';
-  public static readonly MakerSearchEndpoint = '/MakerSearch';
-  public static readonly SeriesSearchEndpoint = '/SeriesSearch';
-  public static readonly AuthorSearchEndpoint = '/AuthorSearch';
+  public static readonly ItemListEndpoint = "/ItemList";
+  public static readonly FloorListEndpoint = "/FloorList";
+  public static readonly ActressSearchEndpoint = "/ActressSearch";
+  public static readonly GenreSearchEndpoint = "/GenreSearch";
+  public static readonly MakerSearchEndpoint = "/MakerSearch";
+  public static readonly SeriesSearchEndpoint = "/SeriesSearch";
+  public static readonly AuthorSearchEndpoint = "/AuthorSearch";
   public static readonly DefaultHitsPerPageForGetAllItems = 100;
   private readonly apiId: string;
   private readonly affiliateId: string;
@@ -51,13 +51,13 @@ export class DmmApiClient {
    */
   constructor(options: DmmApiClientOptions) {
     if (!options.apiId || !options.affiliateId) {
-      throw new Error('API ID and Affiliate ID are required.');
+      throw new Error("API ID and Affiliate ID are required.");
     }
     this.apiId = options.apiId;
     this.affiliateId = options.affiliateId;
 
-    let tempBaseUrl = options.baseUrl ?? 'https://api.dmm.com/affiliate/v3';
-    if (tempBaseUrl.endsWith('/')) {
+    let tempBaseUrl = options.baseUrl ?? "https://api.dmm.com/affiliate/v3";
+    if (tempBaseUrl.endsWith("/")) {
       tempBaseUrl = tempBaseUrl.slice(0, -1);
     }
     this.baseUrl = tempBaseUrl;
@@ -72,7 +72,10 @@ export class DmmApiClient {
    * @returns {Promise<T>} The 'result' part of the API response.
    * @throws {Error} if the request fails, times out, or the response format is invalid.
    */
-  protected async request<T>(endpoint: string, params?: Record<string, unknown>): Promise<T> {
+  protected async request<T>(
+    endpoint: string,
+    params?: Record<string, unknown>,
+  ): Promise<T> {
     const url = new URL(`${this.baseUrl}${endpoint}`);
     const searchParams = new URLSearchParams({
       api_id: this.apiId,
@@ -81,7 +84,7 @@ export class DmmApiClient {
 
     if (params) {
       for (const key in params) {
-        if (key === 'api_id' || key === 'affiliate_id') continue;
+        if (key === "api_id" || key === "affiliate_id") continue;
         const value = params[key];
         if (value === undefined || value === null) continue;
 
@@ -101,8 +104,10 @@ export class DmmApiClient {
 
     if (response.ok) {
       const data = await response.json();
-      if (!data || typeof data !== 'object' || !('result' in data)) {
-        throw new Error('Invalid API response format: "result" field is missing.');
+      if (!data || typeof data !== "object" || !("result" in data)) {
+        throw new Error(
+          'Invalid API response format: "result" field is missing.',
+        );
       }
       return data.result as T;
     }
@@ -117,9 +122,14 @@ export class DmmApiClient {
    * @param {Partial<ItemListRequestParams}} params - Search parameters.
    * @returns {Promise<ItemListResponse>} Item search results.
    */
-  public async getItemList(params: Partial<ItemListRequestParams>): Promise<ItemListResponse> {
+  public async getItemList(
+    params: Partial<ItemListRequestParams>,
+  ): Promise<ItemListResponse> {
     const apiParams = { ...params };
-    return this.request<ItemListResponse>(DmmApiClient.ItemListEndpoint, apiParams);
+    return this.request<ItemListResponse>(
+      DmmApiClient.ItemListEndpoint,
+      apiParams,
+    );
   }
 
   /**
@@ -136,8 +146,13 @@ export class DmmApiClient {
    * @param {ActressSearchRequestParams} params - Search parameters.
    * @returns {Promise<ActressSearchResponse>} Actress search results.
    */
-  public async searchActress(params: ActressSearchRequestParams): Promise<ActressSearchResponse> {
-    return this.request<ActressSearchResponse>(DmmApiClient.ActressSearchEndpoint, {...params});
+  public async searchActress(
+    params: ActressSearchRequestParams,
+  ): Promise<ActressSearchResponse> {
+    return this.request<ActressSearchResponse>(
+      DmmApiClient.ActressSearchEndpoint,
+      { ...params },
+    );
   }
 
   /**
@@ -145,8 +160,12 @@ export class DmmApiClient {
    * @param {GenreSearchRequestParams} params - Search parameters.
    * @returns {Promise<GenreSearchResponse>} Genre search results.
    */
-  public async searchGenre(params: GenreSearchRequestParams): Promise<GenreSearchResponse> {
-    return this.request<GenreSearchResponse>(DmmApiClient.GenreSearchEndpoint, {...params});
+  public async searchGenre(
+    params: GenreSearchRequestParams,
+  ): Promise<GenreSearchResponse> {
+    return this.request<GenreSearchResponse>(DmmApiClient.GenreSearchEndpoint, {
+      ...params,
+    });
   }
 
   /**
@@ -154,8 +173,12 @@ export class DmmApiClient {
    * @param {MakerSearchRequestParams} params - Search parameters.
    * @returns {Promise<MakerSearchResponse>} Maker search results.
    */
-  public async searchMaker(params: MakerSearchRequestParams): Promise<MakerSearchResponse> {
-    return this.request<MakerSearchResponse>(DmmApiClient.MakerSearchEndpoint, {...params});
+  public async searchMaker(
+    params: MakerSearchRequestParams,
+  ): Promise<MakerSearchResponse> {
+    return this.request<MakerSearchResponse>(DmmApiClient.MakerSearchEndpoint, {
+      ...params,
+    });
   }
 
   /**
@@ -163,8 +186,13 @@ export class DmmApiClient {
    * @param {SeriesSearchRequestParams} params - Search parameters.
    * @returns {Promise<SeriesSearchResponse>} Series search results.
    */
-  public async searchSeries(params: SeriesSearchRequestParams): Promise<SeriesSearchResponse> {
-    return this.request<SeriesSearchResponse>(DmmApiClient.SeriesSearchEndpoint, {...params});
+  public async searchSeries(
+    params: SeriesSearchRequestParams,
+  ): Promise<SeriesSearchResponse> {
+    return this.request<SeriesSearchResponse>(
+      DmmApiClient.SeriesSearchEndpoint,
+      { ...params },
+    );
   }
 
   /**
@@ -172,8 +200,13 @@ export class DmmApiClient {
    * @param {AuthorSearchRequestParams} params - Search parameters.
    * @returns {Promise<AuthorSearchResponse>} Author search results.
    */
-  public async searchAuthor(params: AuthorSearchRequestParams): Promise<AuthorSearchResponse> {
-    return this.request<AuthorSearchResponse>(DmmApiClient.AuthorSearchEndpoint, {...params});
+  public async searchAuthor(
+    params: AuthorSearchRequestParams,
+  ): Promise<AuthorSearchResponse> {
+    return this.request<AuthorSearchResponse>(
+      DmmApiClient.AuthorSearchEndpoint,
+      { ...params },
+    );
   }
 
   /**
@@ -183,7 +216,9 @@ export class DmmApiClient {
    * @yields {Item} Matched item information.
    * @throws {Error} if an error occurs during API calls.
    */
-  public async *getAllItems(params: Omit<ItemListRequestParams, 'hits' | 'offset'>): AsyncGenerator<Item, void, undefined> {
+  public async *getAllItems(
+    params: Omit<ItemListRequestParams, "hits" | "offset">,
+  ): AsyncGenerator<Item, void, undefined> {
     let currentOffset = 1;
     const hitsPerPage = DmmApiClient.DefaultHitsPerPageForGetAllItems;
     let totalCount = -1;

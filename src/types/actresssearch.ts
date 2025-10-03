@@ -35,20 +35,20 @@ export interface ActressSearchRequestParams {
   offset?: number;
   /** ソート順 */
   sort?:
-    | 'name'
-    | '-name'
-    | 'bust'
-    | '-bust'
-    | 'waist'
-    | '-waist'
-    | 'hip'
-    | '-hip'
-    | 'height'
-    | '-height'
-    | 'birthday'
-    | '-birthday'
-    | 'id'
-    | '-id';
+    | "name"
+    | "-name"
+    | "bust"
+    | "-bust"
+    | "waist"
+    | "-waist"
+    | "hip"
+    | "-hip"
+    | "height"
+    | "-height"
+    | "birthday"
+    | "-birthday"
+    | "id"
+    | "-id";
 }
 
 /**

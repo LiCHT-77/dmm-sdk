@@ -1,11 +1,5 @@
-import {
-  DmmApiClient,
-  type DmmApiClientOptions,
-} from './client';
-import type {
-  ItemListRequestParams,
-  Item,
-} from './types';
+import { DmmApiClient, type DmmApiClientOptions } from "./client";
+import type { Item, ItemListRequestParams } from "./types";
 
 /**
  * A helper client that wraps DmmApiClient to provide additional functionalities.
@@ -36,7 +30,10 @@ export class DmmApiHelperClient {
    * @param {Partial<Omit<ItemListRequestParams, 'cid' | 'hits' | 'offset'>>} [options] - Additional parameters (e.g., site).
    * @returns {Promise<Item | null>} The item information, or null if not found.
    */
-  public async getItemById(cid: string, options?: Partial<Omit<ItemListRequestParams, 'cid' | 'hits' | 'offset'>>): Promise<Item | null> {
+  public async getItemById(
+    cid: string,
+    options?: Partial<Omit<ItemListRequestParams, "cid" | "hits" | "offset">>,
+  ): Promise<Item | null> {
     const params: Partial<ItemListRequestParams> = {
       ...options,
       cid: cid,
